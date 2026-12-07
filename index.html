@@ -616,6 +616,24 @@
       background: #fff;
     }
 
+    .field-hint {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .payment-note {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #fdf6e9;
+      border: 1px solid #ebd3a7;
+      font-size: 0.8rem;
+      color: var(--cocoa-800);
+      line-height: 1.4;
+    }
+
     .radio-pills {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -675,27 +693,6 @@
       background: var(--green-wa-dark);
       color: #fff;
       transform: translateY(-1px);
-    }
-
-    .btn-wa-alt {
-      width: 100%;
-      border: 1px solid var(--cocoa-700);
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: #fff;
-      color: var(--cocoa-900);
-      transition: background 0.15s ease;
-    }
-
-    .btn-wa-alt:hover {
-      background: var(--cream-100);
     }
 
     .btn-copy {
@@ -994,6 +991,7 @@
                 <span>🏠 Recoger</span>
               </label>
             </div>
+            <p class="field-hint">El punto de entrega o disponibilidad de envío según tu zona se confirma por WhatsApp.</p>
           </div>
 
           <div class="form-group" id="address-group">
@@ -1003,11 +1001,14 @@
 
           <div class="form-group">
             <label for="cust-payment">Forma de pago preferida</label>
-            <select id="cust-payment" class="form-control">
+            <select id="cust-payment" class="form-control" onchange="togglePaymentNote()">
               <option value="Efectivo">Efectivo contra entrega</option>
-              <option value="Transferencia">Transferencia bancaria</option>
+              <option value="Transferencia bancaria">Transferencia bancaria</option>
               <option value="A convenir">A convenir por WhatsApp</option>
             </select>
+            <div class="payment-note" id="payment-note">
+              💳 <strong>Nota:</strong> Si eliges <strong>transferencia</strong>, te enviaremos los datos bancarios por WhatsApp una vez confirmado tu pedido.
+            </div>
           </div>
 
           <div class="form-group">
@@ -1016,11 +1017,8 @@
           </div>
 
           <div class="wa-actions">
-            <button type="button" class="btn-wa" onclick="sendWhatsApp('523314484065')">
-              💬 Enviar pedido al 33 1448 4065
-            </button>
-            <button type="button" class="btn-wa-alt" onclick="sendWhatsApp('523318578355')">
-              💬 Enviar al WhatsApp 33 1857 8355
+            <button type="button" class="btn-wa" onclick="sendWhatsApp('523318578355')">
+              💬 Enviar pedido por WhatsApp (33 1857 8355)
             </button>
             <button type="button" class="btn-copy" onclick="copyOrder()">
               📋 Copiar resumen del pedido
@@ -1065,8 +1063,7 @@
       <strong>Chocolate Artesanal Mamá Tina</strong> · El sabor tradicional que une a la familia.
     </div>
     <div class="social-links">
-      <a class="social-chip" href="https://wa.me/523314484065" target="_blank" rel="noopener">📱 33 1448 4065</a>
-      <a class="social-chip" href="https://wa.me/523318578355" target="_blank" rel="noopener">💬 33 1857 8355</a>
+      <a class="social-chip" href="https://wa.me/523318578355" target="_blank" rel="noopener">💬 WhatsApp: 33 1857 8355</a>
       <a class="social-chip" href="https://www.facebook.com/search/top?q=Chocolate%20Mama%20Tina" target="_blank" rel="noopener">📘 Facebook: Chocolate Mama Tina</a>
       <a class="social-chip" href="https://www.instagram.com/chocolatemamatina/" target="_blank" rel="noopener">📸 @chocolatemamatina</a>
     </div>
@@ -1216,6 +1213,16 @@
       addrGroup.style.display = selected.includes('domicilio') ? 'block' : 'none';
     }
 
+    function togglePaymentNote() {
+      const payment = document.getElementById('cust-payment').value;
+      const noteEl = document.getElementById('payment-note');
+      if (payment === 'Transferencia bancaria') {
+        noteEl.innerHTML = '💳 <strong>Transferencia:</strong> Al confirmar tu pedido por WhatsApp, te enviaremos los datos bancarios (CLABE/tarjeta) para realizar tu pago.';
+      } else {
+        noteEl.innerHTML = '💳 <strong>Nota:</strong> Si eliges <strong>transferencia</strong>, te enviaremos los datos bancarios por WhatsApp una vez confirmado tu pedido.';
+      }
+    }
+
     function showAlert(msg, type) {
       const el = document.getElementById('form-alert');
       el.textContent = msg;
@@ -1272,7 +1279,11 @@
       if (delivery.includes('domicilio') && address) {
         lines.push(`• Dirección: ${address}`);
       }
-      lines.push(`• Pago: ${payment}`);
+      if (payment === 'Transferencia bancaria') {
+        lines.push(`• Pago: ${payment} (solicito datos bancarios al confirmar)`);
+      } else {
+        lines.push(`• Pago: ${payment}`);
+      }
       if (notes) lines.push(`• Notas: ${notes}`);
 
       return lines.join('\n');
@@ -1293,7 +1304,7 @@
         await navigator.clipboard.writeText(msg);
         showAlert('¡Resumen copiado! Ya puedes pegarlo en WhatsApp o Messenger.', 'success');
       } catch (e) {
-        showAlert('No se pudo copiar automáticamente; usa los botones de WhatsApp.', 'error');
+        showAlert('No se pudo copiar automáticamente; usa el botón de WhatsApp.', 'error');
       }
     }
 
