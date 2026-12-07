@@ -828,8 +828,10 @@
       border: 1px solid var(--cream-200);
       color: var(--cocoa-900);
       text-decoration: none;
+      font-family: inherit;
       font-weight: 600;
       font-size: 0.84rem;
+      cursor: pointer;
       transition: border-color 0.15s ease;
     }
 
@@ -1017,8 +1019,8 @@
           </div>
 
           <div class="wa-actions">
-            <button type="button" class="btn-wa" onclick="sendWhatsApp('523318578355')">
-              💬 Enviar pedido por WhatsApp (33 1857 8355)
+            <button type="button" class="btn-wa" onclick="sendWhatsApp()">
+              💬 Enviar pedido por WhatsApp
             </button>
             <button type="button" class="btn-copy" onclick="copyOrder()">
               📋 Copiar resumen del pedido
@@ -1063,7 +1065,7 @@
       <strong>Chocolate Artesanal Mamá Tina</strong> · El sabor tradicional que une a la familia.
     </div>
     <div class="social-links">
-      <a class="social-chip" href="https://wa.me/523318578355" target="_blank" rel="noopener">💬 WhatsApp: 33 1857 8355</a>
+      <button type="button" class="social-chip" onclick="openWhatsAppContact()">💬 Pedidos por WhatsApp</button>
       <a class="social-chip" href="https://www.facebook.com/search/top?q=Chocolate%20Mama%20Tina" target="_blank" rel="noopener">📘 Facebook: Chocolate Mama Tina</a>
       <a class="social-chip" href="https://www.instagram.com/chocolatemamatina/" target="_blank" rel="noopener">📸 @chocolatemamatina</a>
     </div>
@@ -1079,6 +1081,8 @@
   </div>
 
   <script>
+    const WA_TARGET = atob('NTIzMzE4NTc4MzU1');
+
     const PRODUCTS = [
       {
         id: 'tablillas-1taza',
@@ -1289,12 +1293,17 @@
       return lines.join('\n');
     }
 
-    function sendWhatsApp(phoneNumber) {
+    function sendWhatsApp() {
       const msg = buildOrderMessage();
       if (!msg) return;
-      const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(msg)}`;
+      const url = `https://wa.me/${WA_TARGET}?text=${encodeURIComponent(msg)}`;
       window.open(url, '_blank', 'noopener');
       showAlert('Abriendo WhatsApp con tu pedido listo para enviar.', 'success');
+    }
+
+    function openWhatsAppContact() {
+      const url = `https://wa.me/${WA_TARGET}`;
+      window.open(url, '_blank', 'noopener');
     }
 
     async function copyOrder() {
