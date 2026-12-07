@@ -7,7 +7,7 @@
   <meta name="description" content="El sabor tradicional que une a la familia. Chocolate Artesanal Mamá Tina en tablillas y granulado, también en versión amarga sin azúcar añadida." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-dark: #0c0604;
@@ -57,6 +57,13 @@
     h1, h2, h3, h4, .serif {
       font-family: 'Cormorant Garamond', Georgia, serif;
       letter-spacing: -0.015em;
+    }
+
+    .script-accent {
+      font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-style: normal;
+      letter-spacing: 0.01em;
     }
 
     /* Apple-style Scroll Reveal */
@@ -113,7 +120,7 @@
     .topbar-inner {
       max-width: 1140px;
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 10px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -123,42 +130,49 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       text-decoration: none;
       color: var(--text-light);
     }
 
     .brand-monogram {
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      background: linear-gradient(135deg, var(--gold-300), var(--gold-500));
+      background: linear-gradient(135deg, var(--gold-200), var(--gold-500));
       color: var(--bg-dark);
-      display: grid;
-      place-items: center;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
+      font-weight: 400;
+      font-size: 1.04rem;
+      line-height: 1;
+      letter-spacing: -1.5px;
+      padding-top: 3px;
+      padding-right: 4px;
       box-shadow: 0 2px 14px rgba(223, 180, 104, 0.35);
     }
 
     .brand-text strong {
       display: block;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.38rem;
-      font-weight: 700;
-      line-height: 1;
+      font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.85rem;
+      font-weight: 400;
+      line-height: 0.95;
       color: var(--gold-300);
+      letter-spacing: 0.4px;
     }
 
     .brand-text span {
       display: block;
-      font-size: 0.63rem;
+      font-size: 0.6rem;
       text-transform: uppercase;
-      letter-spacing: 2.4px;
+      letter-spacing: 2.6px;
       color: var(--text-light-muted);
-      margin-top: 3px;
+      margin-top: 2px;
     }
 
     .nav-links {
@@ -254,15 +268,18 @@
     }
 
     .hero h1 {
-      font-size: clamp(2.9rem, 5.4vw, 4.65rem);
+      font-size: clamp(2.85rem, 5.2vw, 4.45rem);
       font-weight: 700;
-      line-height: 0.96;
+      line-height: 1.02;
       margin-bottom: 22px;
       color: #fff;
     }
 
-    .hero h1 em {
-      font-style: italic;
+    .hero h1 .script-accent {
+      display: block;
+      font-size: clamp(3.1rem, 5.8vw, 4.9rem);
+      line-height: 1.08;
+      padding-top: 4px;
       background: linear-gradient(120deg, var(--gold-200), var(--gold-500));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -437,10 +454,15 @@
     }
 
     .section-header h2 {
-      font-size: clamp(2.25rem, 4.3vw, 3.35rem);
+      font-size: clamp(2.2rem, 4.1vw, 3.2rem);
       color: var(--text-dark);
-      line-height: 1.04;
+      line-height: 1.08;
       margin-bottom: 12px;
+    }
+
+    .section-header h2 .script-accent {
+      font-size: 1.24em;
+      color: var(--cocoa-700);
     }
 
     .section-header p {
@@ -638,8 +660,13 @@
     .order-panel h3 {
       font-size: 1.98rem;
       color: var(--text-dark);
-      line-height: 1.05;
+      line-height: 1.08;
       margin-bottom: 4px;
+    }
+
+    .order-panel h3 .script-accent {
+      font-size: 1.28em;
+      color: var(--cocoa-700);
     }
 
     .order-sub {
@@ -906,6 +933,11 @@
       color: #fff;
     }
 
+    .ritual-section .section-header h2 .script-accent {
+      color: var(--gold-300);
+      font-size: 1.26em;
+    }
+
     .ritual-section .section-header p {
       color: var(--text-light-muted);
     }
@@ -976,9 +1008,14 @@
     }
 
     .ritual-tip h4 {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       color: var(--gold-300);
       margin-bottom: 4px;
+    }
+
+    .ritual-tip h4 .script-accent {
+      font-size: 1.24em;
+      color: var(--gold-200);
     }
 
     .ritual-tip p {
@@ -998,6 +1035,14 @@
       gap: 18px;
       font-size: 0.88rem;
       color: var(--text-muted);
+    }
+
+    .footer-brand {
+      font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.6rem;
+      color: var(--text-dark);
+      margin-right: 6px;
     }
 
     .social-links {
@@ -1123,7 +1168,7 @@
     <div class="hero-grid">
       <div>
         <div class="hero-eyebrow reveal">Herencia Cacaotera Familiar</div>
-        <h1 class="reveal reveal-delay-1">El sabor tradicional <em>que une a la familia</em></h1>
+        <h1 class="reveal reveal-delay-1">El sabor tradicional <em class="script-accent">que une a la familia</em></h1>
         <p class="hero-lead reveal reveal-delay-2">
           Elaborado artesanalmente con cacao seleccionado en tablillas y granulado,
           incluyendo nuestra versión <strong>Amarga Sin Azúcar Añadida</strong>.
@@ -1188,7 +1233,7 @@
   <main class="shop-section" id="menu">
     <div class="section-header reveal">
       <div class="section-eyebrow">Menú Mamá Tina</div>
-      <h2>Elige tus presentaciones</h2>
+      <h2>Elige tus <span class="script-accent">presentaciones</span></h2>
       <p>Selecciona las cantidades que deseas llevar. Tu total se calcula automáticamente al instante.</p>
     </div>
 
@@ -1200,7 +1245,7 @@
 
       <!-- Order Summary & Checkout -->
       <aside class="order-panel reveal reveal-delay-1" id="tu-pedido">
-        <h3>Tu Pedido</h3>
+        <h3>Tu <span class="script-accent">Pedido</span></h3>
         <p class="order-sub">Completa tus datos y envíanos tu orden por WhatsApp.</p>
 
         <div id="cart-empty" class="cart-empty">
@@ -1283,7 +1328,7 @@
     <div class="ritual-inner">
       <div class="section-header reveal">
         <div class="section-eyebrow">El Arte de Prepararlo</div>
-        <h2>Una taza digna de la sobremesa</h2>
+        <h2>Una taza digna de la <span class="script-accent">sobremesa</span></h2>
         <p>Sigue este ritual sencillo para despertar cada nota de cacao y lograr una textura inolvidable.</p>
       </div>
       <div class="prep-steps">
@@ -1309,7 +1354,7 @@
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M18.36 5.64l-2.12 2.12"/><path d="M21 12h-3"/><path d="M5.64 5.64l2.12 2.12"/><path d="M3 12h3"/><path d="M8 15h8l-1 6H9l-1-6z"/><path d="M7 11h10"/></svg>
         </div>
         <div>
-          <h4>Tip Mamá Tina: Licúa unos segundos para un sabor insuperable</h4>
+          <h4><span class="script-accent">Tip Mamá Tina:</span> Licúa unos segundos para un sabor insuperable</h4>
           <p>Una vez disuelto el chocolate en la leche caliente, pásalo por la <strong>licuadora durante 10 a 15 segundos</strong>. Ese toque final emulsiona la manteca natural del cacao, despierta un sabor mucho más profundo y crea una espuma cremosa incomparable.</p>
         </div>
       </div>
@@ -1319,7 +1364,7 @@
   <!-- Footer -->
   <footer>
     <div>
-      <strong>Chocolate Artesanal Mamá Tina</strong> · El sabor tradicional que une a la familia.
+      <span class="footer-brand">Mamá Tina</span> · Chocolate Artesanal · El sabor tradicional que une a la familia.
     </div>
     <div class="social-links">
       <button type="button" class="social-chip" onclick="openWhatsAppContact()">
