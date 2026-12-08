@@ -801,13 +801,90 @@
 
     .payment-note {
       margin-top: 8px;
-      padding: 10px 12px;
+      padding: 12px 14px;
       border-radius: 12px;
       background: #fdf6e9;
       border: 1px solid #ebd3a7;
       font-size: 0.8rem;
       color: #4f311f;
-      line-height: 1.42;
+      line-height: 1.45;
+    }
+
+    .transfer-details {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .transfer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text-dark);
+    }
+
+    .transfer-bank-badge {
+      background: #004481;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .transfer-meta {
+      display: grid;
+      gap: 3px;
+      font-size: 0.8rem;
+      color: #4f311f;
+    }
+
+    .transfer-number-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1px dashed #d8b578;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .transfer-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-dark);
+      user-select: all;
+    }
+
+    .btn-copy-clabe {
+      border: none;
+      background: var(--bg-dark);
+      color: var(--gold-300);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-copy-clabe:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .transfer-foot {
+      font-size: 0.76rem;
+      color: var(--text-muted);
     }
 
     .radio-pills {
@@ -1294,12 +1371,10 @@
             <label for="cust-payment">Forma de pago preferida</label>
             <select id="cust-payment" class="form-control" onchange="togglePaymentNote()">
               <option value="Efectivo">Efectivo contra entrega</option>
-              <option value="Transferencia bancaria">Transferencia bancaria</option>
+              <option value="Transferencia bancaria">Transferencia bancaria (BBVA)</option>
               <option value="A convenir">A convenir por WhatsApp</option>
             </select>
-            <div class="payment-note" id="payment-note">
-              💳 <strong>Nota:</strong> Si eliges <strong>transferencia</strong>, te enviaremos los datos bancarios por WhatsApp una vez confirmado tu pedido.
-            </div>
+            <div class="payment-note" id="payment-note"></div>
           </div>
 
           <div class="form-group">
@@ -1544,13 +1619,47 @@
       addrGroup.style.display = selected.includes('domicilio') ? 'block' : 'none';
     }
 
+    const TRANSFER_INFO = {
+      bank: 'BBVA',
+      holder: 'Estefania Guerrero Miranda',
+      accountDisplay: '4152 3142 3451 8325',
+      accountRaw: '4152314234518325'
+    };
+
     function togglePaymentNote() {
       const payment = document.getElementById('cust-payment').value;
       const noteEl = document.getElementById('payment-note');
       if (payment === 'Transferencia bancaria') {
-        noteEl.innerHTML = '💳 <strong>Transferencia:</strong> Al confirmar tu pedido por WhatsApp, te enviaremos los datos bancarios (CLABE/tarjeta) para realizar tu pago.';
+        noteEl.innerHTML = `
+          <div class="transfer-details">
+            <div class="transfer-header">
+              <span>💳 Datos para transferencia</span>
+              <span class="transfer-bank-badge">${TRANSFER_INFO.bank}</span>
+            </div>
+            <div class="transfer-meta">
+              <div><strong>Titular:</strong> ${TRANSFER_INFO.holder}</div>
+              <div><strong>Tarjeta / Cuenta (16 dígitos):</strong></div>
+            </div>
+            <div class="transfer-number-box">
+              <span class="transfer-number">${TRANSFER_INFO.accountDisplay}</span>
+              <button type="button" class="btn-copy-clabe" onclick="copyTransferAccount(this)">Copiar número</button>
+            </div>
+            <div class="transfer-foot">Envía tu comprobante por WhatsApp junto con tu pedido para confirmar.</div>
+          </div>
+        `;
       } else {
-        noteEl.innerHTML = '💳 <strong>Nota:</strong> Si eliges <strong>transferencia</strong>, te enviaremos los datos bancarios por WhatsApp una vez confirmado tu pedido.';
+        noteEl.innerHTML = '💳 <strong>¿Pagas con transferencia?</strong> Selecciona <strong>Transferencia bancaria (BBVA)</strong> arriba para ver los datos y copiarlos directo.';
+      }
+    }
+
+    async function copyTransferAccount(btn) {
+      try {
+        await navigator.clipboard.writeText(TRANSFER_INFO.accountRaw);
+        const original = btn.textContent;
+        btn.textContent = '✓ ¡Copiado!';
+        setTimeout(() => { btn.textContent = original; }, 2000);
+      } catch (e) {
+        showAlert('Selecciona el número de cuenta y cópialo manualmente.', 'error');
       }
     }
 
@@ -1611,7 +1720,7 @@
         lines.push(`• Dirección: ${address}`);
       }
       if (payment === 'Transferencia bancaria') {
-        lines.push(`• Pago: ${payment} (solicito datos bancarios al confirmar)`);
+        lines.push(`• Pago: ${payment} (${TRANSFER_INFO.bank} - envío comprobante por aquí)`);
       } else {
         lines.push(`• Pago: ${payment}`);
       }
@@ -1684,6 +1793,7 @@
     // Initialize
     renderProducts();
     renderCart();
+    togglePaymentNote();
     initScrollExperience();
   </script>
 </body>
