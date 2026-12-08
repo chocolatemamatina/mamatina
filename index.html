@@ -891,6 +891,85 @@
       line-height: 1.42;
     }
 
+    .bank-card {
+      display: none;
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1b0f0a, #2c1810);
+      border: 1px solid rgba(223, 180, 104, 0.42);
+      color: var(--text-light);
+      font-size: 0.82rem;
+    }
+
+    .bank-card.visible {
+      display: block;
+    }
+
+    .bank-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--gold-300);
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+
+    .bank-row {
+      margin-bottom: 6px;
+      color: var(--text-light-muted);
+    }
+
+    .bank-row strong {
+      color: #fff;
+    }
+
+    .bank-number-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(223, 180, 104, 0.28);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 8px 0;
+    }
+
+    .bank-number-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold-200);
+      letter-spacing: 0.6px;
+    }
+
+    .btn-copy-num {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--gold-400);
+      color: var(--bg-dark);
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-copy-num:hover {
+      background: var(--gold-300);
+    }
+
+    .bank-reminder {
+      font-size: 0.76rem;
+      color: var(--gold-200);
+      opacity: 0.9;
+      margin-top: 6px;
+    }
+
     .radio-pills {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1418,11 +1497,25 @@
             <label for="cust-payment">Forma de pago preferida</label>
             <select id="cust-payment" class="form-control" onchange="togglePaymentNote()">
               <option value="Efectivo">Efectivo contra entrega</option>
-              <option value="Transferencia bancaria">Transferencia bancaria</option>
+              <option value="Transferencia bancaria (BBVA)">Transferencia bancaria (BBVA)</option>
               <option value="A convenir">A convenir por WhatsApp</option>
             </select>
             <div class="payment-note" id="payment-note">
-              💳 <strong>Nota:</strong> Si eliges <strong>transferencia</strong>, te enviaremos los datos bancarios por WhatsApp una vez confirmado tu pedido.
+              💳 <strong>Nota:</strong> Si eliges <strong>Transferencia bancaria (BBVA)</strong>, verás aquí mismo los datos para depositar directo.
+            </div>
+            <div class="bank-card" id="bank-card">
+              <div class="bank-card-header">
+                <span>🏦 Datos para transferencia</span>
+                <span>BBVA</span>
+              </div>
+              <div class="bank-row">Banco: <strong>BBVA</strong></div>
+              <div class="bank-row">Titular: <strong>Estefania Guerrero Miranda</strong></div>
+              <div class="bank-row" style="margin-bottom: 2px;">Tarjeta / Cuenta (16 dígitos):</div>
+              <div class="bank-number-box">
+                <code>4152 3142 3451 8325</code>
+                <button type="button" class="btn-copy-num" id="btn-copy-num" onclick="copyTransferAccount()">Copiar número</button>
+              </div>
+              <div class="bank-reminder">📲 Recuerda enviar tu comprobante por WhatsApp junto con el pedido para confirmar.</div>
             </div>
           </div>
 
@@ -1719,10 +1812,24 @@
     function togglePaymentNote() {
       const payment = document.getElementById('cust-payment').value;
       const noteEl = document.getElementById('payment-note');
-      if (payment === 'Transferencia bancaria') {
-        noteEl.innerHTML = '💳 <strong>Transferencia:</strong> Al confirmar tu pedido por WhatsApp, te enviaremos los datos bancarios (CLABE/tarjeta) para realizar tu pago.';
+      const bankCard = document.getElementById('bank-card');
+      if (payment.includes('Transferencia')) {
+        noteEl.style.display = 'none';
+        bankCard.classList.add('visible');
       } else {
-        noteEl.innerHTML = '💳 <strong>Nota:</strong> Si eliges <strong>transferencia</strong>, te enviaremos los datos bancarios por WhatsApp una vez confirmado tu pedido.';
+        noteEl.style.display = 'block';
+        bankCard.classList.remove('visible');
+      }
+    }
+
+    async function copyTransferAccount() {
+      const btn = document.getElementById('btn-copy-num');
+      try {
+        await navigator.clipboard.writeText('4152314234518325');
+        btn.textContent = '✓ ¡Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar número'; }, 2000);
+      } catch (e) {
+        showAlert('No se pudo copiar automáticamente; selecciona el número manualmente.', 'error');
       }
     }
 
@@ -1782,8 +1889,8 @@
       if (delivery.includes('domicilio') && address) {
         lines.push(`• Dirección: ${address}`);
       }
-      if (payment === 'Transferencia bancaria') {
-        lines.push(`• Pago: ${payment} (solicito datos bancarios al confirmar)`);
+      if (payment.includes('Transferencia')) {
+        lines.push('• Pago: Transferencia bancaria (BBVA - envío comprobante por aquí)');
       } else {
         lines.push(`• Pago: ${payment}`);
       }
