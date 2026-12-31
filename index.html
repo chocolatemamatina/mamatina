@@ -1146,7 +1146,7 @@
         <div class="hero-video-frame">
           <canvas id="hero-video-canvas" width="1080" height="1920"></canvas>
           <div class="video-controls-bar">
-            <button type="button" class="vid-ctrl-btn" id="btn-vid-audio" onclick="toggleVideoAudio()">🔇 Activar Audio</button>
+            <button type="button" class="vid-ctrl-btn" id="btn-vid-audio" onclick="toggleVideoAudio()">🔇 Activar Voz</button>
             <button type="button" class="vid-ctrl-btn" id="btn-vid-play" onclick="toggleVideoPlay()">⏸ Pausa</button>
           </div>
         </div>
@@ -1419,15 +1419,22 @@
       vImgs[key] = im;
     });
 
+    let vMasterComp = null;
+
     function initVideoAudio() {
       if (vAudioCtx) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       vAudioCtx = new AC();
       vAudioDest = vAudioCtx.createMediaStreamDestination();
+      vMasterComp = vAudioCtx.createDynamicsCompressor();
+      vMasterComp.threshold.setValueAtTime(-14, vAudioCtx.currentTime);
+      vMasterComp.ratio.setValueAtTime(4, vAudioCtx.currentTime);
+      vMasterComp.connect(vAudioCtx.destination);
+      vMasterComp.connect(vAudioDest);
     }
 
     function playVideoChord(freqs, duration = 2.9) {
-      if (!vAudioCtx || !vAudioEnabled) return;
+      if (!vAudioCtx || !vAudioEnabled || !vMasterComp) return;
       const now = vAudioCtx.currentTime;
       freqs.forEach((f, idx) => {
         const osc = vAudioCtx.createOscillator();
@@ -1435,11 +1442,10 @@
         osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(f, now);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(0.028, now + 0.5);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.35);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
         osc.connect(gain);
-        gain.connect(vAudioCtx.destination);
-        if (vAudioDest) gain.connect(vAudioDest);
+        gain.connect(vMasterComp);
         osc.start(now);
         osc.stop(now + duration + 0.05);
       });
@@ -1522,20 +1528,16 @@
     }
 
     function toggleVideoAudio() {
-      initVideoAudio();
-      if (vAudioCtx.state === 'suspended') vAudioCtx.resume();
       vAudioEnabled = !vAudioEnabled;
-      document.getElementById('btn-vid-audio').textContent = vAudioEnabled ? '🔊 Audio y Voz' : '🔇 Activar Audio';
+      document.getElementById('btn-vid-audio').textContent = vAudioEnabled ? '🔊 Voz' : '🔇 Activar Voz';
       if (vAudioEnabled) {
         vPlaying = true;
         document.getElementById('btn-vid-play').textContent = '⏸ Pausa';
         vElapsed = 0.2;
         lastSpokenAct = 0;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        startVideoMusic();
         checkVoiceover(vElapsed);
       } else {
-        stopVideoMusic();
         stopVoiceover();
       }
     }
@@ -1701,18 +1703,9 @@
       vElapsed = 0;
       vPlaying = true;
       document.getElementById('btn-vid-play').textContent = '⏸ Pausa';
-      showToast('Grabando video Full HD con audio (12 seg)…');
-
-      initVideoAudio();
-      if (vAudioCtx.state === 'suspended') await vAudioCtx.resume();
-      vAudioEnabled = true;
-      document.getElementById('btn-vid-audio').textContent = '🔊 Audio y Voz';
-      startVideoMusic();
+      showToast('Grabando video Full HD (12 seg)…');
 
       const stream = vCanvas.captureStream(60);
-      if (vAudioDest) {
-        vAudioDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
-      }
 
       const mp4Mime = [
         'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
