@@ -1467,19 +1467,38 @@
     }
 
     let lastSpokenAct = 0;
+    let cachedSpanishVoice = null;
+
+    function pickBestSpanishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      const esVoices = voices.filter(v => /^es/i.test(v.lang));
+      if (!esVoices.length) return null;
+
+      return esVoices.find(v => /es-MX/i.test(v.lang) && /Online.*Natural|Natural/i.test(v.name))
+        || esVoices.find(v => /Online.*Natural|Natural/i.test(v.name))
+        || esVoices.find(v => /Google.*español/i.test(v.name))
+        || esVoices.find(v => /es-MX/i.test(v.lang) && /Dalia|Paulina/i.test(v.name))
+        || esVoices.find(v => /es-MX/i.test(v.lang))
+        || esVoices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      cachedSpanishVoice = pickBestSpanishVoice();
+      window.speechSynthesis.addEventListener('voiceschanged', () => {
+        cachedSpanishVoice = pickBestSpanishVoice();
+      });
+    }
 
     function speakLine(text) {
       if (!('speechSynthesis' in window) || !vAudioEnabled || !vPlaying) return;
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'es-MX';
-      utter.rate = 0.96;
-      utter.pitch = 1.02;
+      utter.rate = 0.91;
+      utter.pitch = 0.98;
       utter.volume = 0.95;
-      const voices = window.speechSynthesis.getVoices();
-      const preferred = voices.find(v => /es-MX/i.test(v.lang) && /Dalia|Paulina|Sabina|Natural|Google/i.test(v.name))
-        || voices.find(v => /es-MX/i.test(v.lang))
-        || voices.find(v => /^es/i.test(v.lang));
-      if (preferred) utter.voice = preferred;
+      if (!cachedSpanishVoice) cachedSpanishVoice = pickBestSpanishVoice();
+      if (cachedSpanishVoice) utter.voice = cachedSpanishVoice;
       window.speechSynthesis.speak(utter);
     }
 
@@ -1492,13 +1511,13 @@
       if (!vAudioEnabled || !vPlaying) return;
       if (t >= 0.15 && t < 3.5 && lastSpokenAct !== 1) {
         lastSpokenAct = 1;
-        speakLine('Chocolate artesanal Mamá Tina. El sabor tradicional que une a la familia.');
+        speakLine('Chocolate artesanal Mamá Tina... el sabor tradicional que une a la familia.');
       } else if (t >= 4.0 && t < 7.5 && lastSpokenAct !== 2) {
         lastSpokenAct = 2;
-        speakLine('Ciento por ciento cacao seleccionado en cada tablilla circular.');
+        speakLine('Ciento por ciento cacao seleccionado, en cada tablilla circular.');
       } else if (t >= 8.1 && t < 11.5 && lastSpokenAct !== 3) {
         lastSpokenAct = 3;
-        speakLine('Listo para tu taza. Haz tu pedido en línea.');
+        speakLine('Listo para tu taza... haz tu pedido en línea.');
       }
     }
 
