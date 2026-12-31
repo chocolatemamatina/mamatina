@@ -1701,10 +1701,16 @@
       vElapsed = 0;
       vPlaying = true;
       document.getElementById('btn-vid-play').textContent = '⏸ Pausa';
-      showToast('Grabando video Full HD (12 seg)…');
+      showToast('Grabando video Full HD con audio (12 seg)…');
+
+      initVideoAudio();
+      if (vAudioCtx.state === 'suspended') await vAudioCtx.resume();
+      vAudioEnabled = true;
+      document.getElementById('btn-vid-audio').textContent = '🔊 Audio y Voz';
+      startVideoMusic();
 
       const stream = vCanvas.captureStream(60);
-      if (vAudioEnabled && vAudioDest) {
+      if (vAudioDest) {
         vAudioDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
       }
 
@@ -1716,7 +1722,7 @@
       const mime = mp4Mime
         || (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
       const ext = mp4Mime ? 'mp4' : 'webm';
-      const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 10000000 });
+      const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 10000000, audioBitsPerSecond: 128000 });
       const chunks = [];
 
       recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
@@ -1735,7 +1741,6 @@
       };
 
       recorder.start();
-      if (vAudioEnabled) startVideoMusic();
 
       const checkEnd = setInterval(() => {
         if (vElapsed >= V_DURATION) {
