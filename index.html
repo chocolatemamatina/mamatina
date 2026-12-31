@@ -1708,9 +1708,14 @@
         vAudioDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
       }
 
-      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-        ? 'video/webm;codecs=vp9'
-        : 'video/webm';
+      const mp4Mime = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4;codecs=avc1',
+        'video/mp4'
+      ].find(m => MediaRecorder.isTypeSupported(m));
+      const mime = mp4Mime
+        || (MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm');
+      const ext = mp4Mime ? 'mp4' : 'webm';
       const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 10000000 });
       const chunks = [];
 
@@ -1720,13 +1725,13 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'Mama_Tina_Promo_FullHD.webm';
+        a.download = `Mama_Tina_Promo_FullHD.${ext}`;
         a.click();
         URL.revokeObjectURL(url);
         vRecording = false;
         btn.disabled = false;
         btn.textContent = '⬇ Descargar Video';
-        showToast('✓ ¡Video Full HD descargado!');
+        showToast(`✓ ¡Video Full HD (.${ext}) descargado!`);
       };
 
       recorder.start();
