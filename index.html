@@ -1527,8 +1527,12 @@
       vAudioEnabled = !vAudioEnabled;
       document.getElementById('btn-vid-audio').textContent = vAudioEnabled ? '🔊 Audio y Voz' : '🔇 Activar Audio';
       if (vAudioEnabled) {
-        startVideoMusic();
+        vPlaying = true;
+        document.getElementById('btn-vid-play').textContent = '⏸ Pausa';
+        vElapsed = 0.2;
         lastSpokenAct = 0;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        startVideoMusic();
         checkVoiceover(vElapsed);
       } else {
         stopVideoMusic();
